@@ -12,10 +12,15 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import date
 
-from support_agent.agent_loop.router import Router
+from support_agent.agent_loop.router import (
+    CLARIFY_REPLY,
+    ESCALATION_REPLY,
+    ROUTE_TOOLS,
+    Router,
+)
 from support_agent.campus_data import CampusData
 from support_agent.guardrails.approval import (
     ApprovalGate,
@@ -107,9 +112,28 @@ class Agent:
                 return early
         else:
             session.history.append(user_message(user_text))
+            if self.router is not None:
+                decision = self.router.route(user_text)
+                trace.set("route", asdict(decision))
+                session.active_route = decision.route
+                if decision.route == "clarify":
+                    session.history.append({"role": "assistant", "content": CLARIFY_REPLY})
+                    return self._finish(trace, CLARIFY_REPLY, "clarify", tools_used=tools_used)
+                if decision.route == "escalate":
+                    esc = self.memory.create_escalation(
+                        session.student_id, decision.reason, user_text
+                    )
+                    reply_text = ESCALATION_REPLY.format(escalation_id=esc["escalation_id"])
+                    session.history.append({"role": "assistant", "content": reply_text})
+                    return self._finish(trace, reply_text, "escalated", tools_used=tools_used)
+            else:
+                session.active_route = None
 
         system = self._render_system(session)
-        tools = self.registry.schemas()
+        if self.router is not None and session.active_route in ROUTE_TOOLS:
+            tools = self.registry.schemas(list(ROUTE_TOOLS[session.active_route]))
+        else:
+            tools = self.registry.schemas()
         trace.event("tools_offered", tools=[t["name"] for t in tools])
 
         for step in range(self.max_steps):

@@ -16,3 +16,4 @@ class Session:
     history: list[dict[str, Any]] = field(default_factory=list)
     pending_action: PendingAction | None = None
     unclear_replies: int = 0
+    active_route: str | None = None

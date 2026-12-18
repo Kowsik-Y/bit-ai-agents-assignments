@@ -51,7 +51,7 @@ def build_app(
     memory = memory or MemoryStore(settings.memory_db)
     tracer = Tracer(log_dir if log_dir is not None else settings.log_dir)
     prompts = PromptLibrary(settings.prompts_dir)
-    router = Router(llm, prompts.load("router_v1")) if use_router else None
+    router = Router(llm, prompts.load("router_v2")) if use_router else None
     agent = Agent(
         llm,
         registry,
