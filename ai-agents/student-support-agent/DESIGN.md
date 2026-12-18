@@ -16,7 +16,7 @@ sentences on anything you changed from `docs/architecture.md`.
 
 ## 3. Retrieval
 
-- Chunk size and overlap, and why they suit these documents.
+- Chunk size and overlap, and why they suit these documents: We keep `max_chars = 500` and `overlap = 80`. The four policy documents are concise (1.2 KB to 2.7 KB each), with most numbered sections (`## ...`) falling between 120 and 450 characters. A 500-character limit keeps nearly every section intact as a single self-contained chunk (`:0`), while longer sections split cleanly at sentence boundaries with an 80-character (~1 sentence) overlap so cross-sentence rules remain searchable without diluting cosine or BM25 scores.
 - `alpha` and `min_score`, with three matching and two non-matching queries and their scores.
 
 ## 4. Per-spec plan
@@ -26,7 +26,7 @@ For each core spec, and each stretch spec you attempt, three to five lines:
 | Spec | Cause (bugs) or approach (features) | Files changed | Edge cases handled |
 |---|---|---|---|
 | SPEC-01 | `resolve_student_id` trusted any `student_id` argument without checking against `ctx.student_id`, and `MemoryStore.recent_tickets` omitted `WHERE student_id = ?`. Enforce `req == ctx.student_id` in code (raising `AccessDenied` and logging a `guardrail` trace event) and filter `recent_tickets` by `student_id`. | `guardrails/access.py`, `memory/store.py` | Missing, empty/whitespace, and mixed-case own `student_id` allowed; another student's ID (including in `check_exam_eligibility`) blocked without leaking fields into result, history, or trace. |
-| SPEC-02 | | | |
+| SPEC-02 | Heading changes didn't flush the previous buffer (mislabeling chunks with the next heading), the final buffer was never flushed (losing the last section), and overflow sliced `buffer[-overlap:]` mid-word. Parse `(heading, lines)` sections first, split via `split_sentences` (word-splitting only single sentences > `max_chars`), and pack chunks with whole-sentence overlap inside each section. | `rag/chunker.py` | Empty sections, text under `# Title`, final section flush, single sentence longer than `max_chars`, last sentence longer than `overlap` (zero overlap), and guaranteeing at least one new sentence per chunk. |
 | SPEC-03 | | | |
 | SPEC-04 | | | |
 | SPEC-05 | | | |
