@@ -22,4 +22,32 @@ class GroundingResult:
 
 
 def verify_citations(answer: str, allowed_ids: set[str]) -> GroundingResult:
-    raise NotImplementedError("SPEC-05: verify citations against retrieved chunks")
+    valid: list[str] = []
+    invalid: list[str] = []
+
+    def _replace(match: re.Match[str]) -> str:
+        cid = match.group(1)
+        if cid in allowed_ids:
+            if cid not in valid:
+                valid.append(cid)
+            return match.group(0)
+        if cid not in invalid:
+            invalid.append(cid)
+        return ""
+
+    cleaned = re.sub(r" ?\[([a-z0-9_]+#[a-z0-9-]+:\d+)\]", _replace, answer)
+    if invalid and not valid:
+        return GroundingResult(
+            answer=NOT_FOUND_REPLY,
+            valid_citations=[],
+            invalid_citations=invalid,
+            replaced=True,
+        )
+    if not answer.startswith(" "):
+        cleaned = cleaned.lstrip()
+    return GroundingResult(
+        answer=cleaned,
+        valid_citations=valid,
+        invalid_citations=invalid,
+        replaced=False,
+    )

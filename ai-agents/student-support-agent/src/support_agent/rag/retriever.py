@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from support_agent.rag.bm25 import BM25Index
 from support_agent.rag.chunker import Chunk
 from support_agent.rag.embedder import Embedder, cosine
 
@@ -69,6 +70,26 @@ class HybridRetriever:
         self.alpha = alpha
         self.min_score = min_score
         self.bm25_scale = bm25_scale
+        texts = [c.text for c in self.chunks]
+        self._vectors = embedder.embed(texts) if self.chunks else []
+        self._bm25 = BM25Index(texts)
 
     def search(self, query: str, top_k: int = 3) -> list[RetrievedChunk]:
-        raise NotImplementedError("SPEC-05: implement hybrid retrieval")
+        if not query.strip() or not self.chunks or top_k <= 0:
+            return []
+        query_vector = self.embedder.embed([query])[0]
+        bm25_scores = self._bm25.scores(query)
+        best_by_section: dict[str, RetrievedChunk] = {}
+
+        for chunk, vector, bm25 in zip(self.chunks, self._vectors, bm25_scores, strict=True):
+            cos_score = max(0.0, cosine(query_vector, vector))
+            bm25_norm = bm25 / (bm25 + self.bm25_scale) if bm25 > 0.0 else 0.0
+            score = self.alpha * cos_score + (1.0 - self.alpha) * bm25_norm
+            if score < self.min_score:
+                continue
+            existing = best_by_section.get(chunk.section_id)
+            if existing is None or score > existing.score:
+                best_by_section[chunk.section_id] = RetrievedChunk(chunk, score)
+
+        ranked = sorted(best_by_section.values(), key=lambda r: r.score, reverse=True)
+        return ranked[:top_k]

@@ -24,6 +24,7 @@ from support_agent.guardrails.approval import (
     describe_action,
     parse_decision,
 )
+from support_agent.guardrails.grounding import verify_citations
 from support_agent.llm.base import LLMClient, llm_info
 from support_agent.logs.trace import Tracer, TurnTrace
 from support_agent.memory.context import fit_history
@@ -98,6 +99,7 @@ class Agent:
         )
         ctx = self._tool_context(session, trace)
         tools_used: list[str] = []
+        allowed_citations: set[str] = set()
 
         if session.pending_action is not None:
             early = self._resolve_pending(session, user_text, ctx, trace, tools_used)
@@ -127,7 +129,15 @@ class Agent:
                 model=response.model,
             )
             if not response.tool_calls:
-                reply = response.text or ""
+                raw_reply = response.text or ""
+                grounding = verify_citations(raw_reply, allowed_citations)
+                reply = grounding.answer
+                trace.event(
+                    "grounding",
+                    valid_citations=grounding.valid_citations,
+                    invalid_citations=grounding.invalid_citations,
+                    replaced=grounding.replaced,
+                )
                 session.history.append({"role": "assistant", "content": reply})
                 return self._finish(trace, reply, "answered", tools_used=tools_used)
 
@@ -163,6 +173,10 @@ class Agent:
                     )
                 result = self.executor.execute(call, ctx)
                 tools_used.append(call.name)
+                if call.name == "search_policy" and result.ok and result.data:
+                    for item in result.data.get("results", []):
+                        if isinstance(item, dict) and "citation" in item:
+                            allowed_citations.add(str(item["citation"]))
                 trace.event("tool_call", **result.to_trace())
                 session.history.append(tool_message(call.id, call.name, result.content()))
 

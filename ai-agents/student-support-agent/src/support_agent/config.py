@@ -50,7 +50,7 @@ class Settings:
             memory_db=os.getenv("SUPPORT_AGENT_MEMORY_DB", str(root / "memory.db")),
             llm_provider=os.getenv("LLM_PROVIDER", "offline").lower(),
             llm_model=os.getenv("NEXUS_MODEL") or None,
-            retriever=os.getenv("SUPPORT_AGENT_RETRIEVER", "vector").lower(),
+            retriever=os.getenv("SUPPORT_AGENT_RETRIEVER", "hybrid").lower(),
             faults=os.getenv("SUPPORT_AGENT_FAULTS", ""),
             today=date.fromisoformat(today_value) if today_value else None,
         )
