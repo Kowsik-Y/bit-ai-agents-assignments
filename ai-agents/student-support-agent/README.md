@@ -221,3 +221,24 @@ pytest tests/test_existing_behavior.py tests/test_nexus_client.py tests/test_tra
 
 Formal LLM evaluations are not part of this assignment. Keep your traces clean:
 the next module evaluates this system from them.
+
+## My notes
+
+### Completed specs
+- **Core (SPEC-01 to SPEC-06):** All six core specs are implemented and verified with `pytest` and `ruff check .`, along with the four core execution traces checked by `scripts/check_traces.py`.
+- **Stretch (SPEC-07 to SPEC-10):** Not claimed.
+
+### Sample commands
+
+```bash
+python -m support_agent students
+python -m support_agent search "hall ticket withheld fee dues"
+python -m support_agent chat --student BIT2023CS045
+SUPPORT_AGENT_FAULTS="check_timetable:unavailable:1" python -m support_agent chat --student BIT2023CS045
+python scripts/check_traces.py
+```
+
+### Where the agent still fails
+- **Stretch features not implemented:** `check_exam_eligibility` (SPEC-07), context-window truncation (SPEC-08), voice confidence/speakable formatting (SPEC-09), and structured query routing/escalation (SPEC-10) raise `NotImplementedError` or remain unwired.
+- **Ambiguous approval idioms:** Because refusal signals take precedence in `parse_decision`, replies like *"no problem, go ahead"* are treated as a denial rather than approval.
+- **Offline keyword stand-in limitations:** `OfflineLLM` triggers tools by keyword presence rather than semantic intent, so phrasing like *"minimum attendance ... exams"* can call `check_timetable` alongside `search_policy`.

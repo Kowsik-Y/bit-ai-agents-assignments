@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.1",
+  "run_id": "416bae63166e47b2a19074a21d79439c",
+  "session_id": "04f2c6b590b3",
+  "student_id": "BIT2023CS045",
+  "started_at": "2026-12-18T08:46:21.637+00:00",
+  "prompt_version": "system-v1",
+  "llm": {
+    "provider": "offline",
+    "model": null,
+    "endpoint": null
+  },
+  "user_input": "What is the minimum attendance needed to write exams?",
+  "route": null,
+  "events": [
+    {
+      "type": "tools_offered",
+      "at": "2026-12-18T08:46:21.637+00:00",
+      "tools": [
+        "search_policy",
+        "get_student_profile",
+        "check_fee_status",
+        "check_timetable",
+        "check_lab_records",
+        "check_exam_eligibility",
+        "list_my_tickets",
+        "create_ticket",
+        "request_leave",
+        "request_bonafide_certificate"
+      ]
+    },
+    {
+      "type": "llm_call",
+      "at": "2026-12-18T08:46:21.637+00:00",
+      "step": 0,
+      "text": null,
+      "tool_calls": [
+        {
+          "id": "offline_1",
+          "name": "check_timetable",
+          "arguments": {}
+        },
+        {
+          "id": "offline_2",
+          "name": "search_policy",
+          "arguments": {
+            "query": "what is the minimum attendance needed to write exams?"
+          }
+        }
+      ],
+      "usage": {},
+      "response_id": null,
+      "model": null
+    },
+    {
+      "type": "tool_call",
+      "at": "2026-12-18T08:46:21.638+00:00",
+      "call_id": "offline_1",
+      "tool": "check_timetable",
+      "ok": true,
+      "attempts": 1,
+      "latency_ms": 0.1,
+      "data": {
+        "student_id": "BIT2023CS045",
+        "exams": [
+          {
+            "course_code": "CS3511",
+            "type": "practical",
+            "date": "2026-12-15",
+            "session": "FN",
+            "venue": "Networks Lab, Block C",
+            "course": "Computer Networks Laboratory"
+          },
+          {
+            "course_code": "CS3501",
+            "type": "theory",
+            "date": "2026-12-22",
+            "session": "FN",
+            "venue": "Block A 101",
+            "course": "Compiler Design"
+          },
+          {
+            "course_code": "CS3502",
+            "type": "theory",
+            "date": "2026-12-24",
+            "session": "AN",
+            "venue": "Block A 101",
+            "course": "Computer Networks"
+          }
+        ]
+      },
+      "error": null,
+      "events": []
+    },
+    {
+      "type": "tool_call",
+      "at": "2026-12-18T08:46:21.639+00:00",
+      "call_id": "offline_2",
+      "tool": "search_policy",
+      "ok": true,
+      "attempts": 1,
+      "latency_ms": 1.6,
+      "data": {
+        "query": "what is the minimum attendance needed to write exams?",
+        "found": true,
+        "results": [
+          {
+            "citation": "academic_regulations#2-attendance-requirements:0",
+            "source": "academic_regulations",
+            "source_title": "Academic Regulations",
+            "section": "2. Attendance Requirements",
+            "text": "A student must have a minimum of 75% attendance in each course to be eligible to write the end-semester examination of that course. Attendance is calculated from the first instructional day to the last instructional day of the semester. Attendance for each course is published on the student portal every Monday. Students are responsible for checking their attendance and raising discrepancies with the course faculty within seven days of publication.",
+            "score": 0.4211
+          },
+          {
+            "citation": "academic_regulations#3-condonation-of-attendance:0",
+            "source": "academic_regulations",
+            "source_title": "Academic Regulations",
+            "section": "3. Condonation of Attendance",
+            "text": "A student whose attendance in a course is between 65% and 74% may apply for condonation on medical or other genuine grounds. The application is made using Form AC-7, together with supporting documents and a condonation fee of Rs. 500 per course. Condonation is granted by the Dean (Academics) and may be availed at most twice during the programme. A student with attendance below 65% in a course is not eligible for condonation and must re-register for the course in a later semester.",
+            "score": 0.1736
+          },
+          {
+            "citation": "academic_regulations#4-examination-eligibility:0",
+            "source": "academic_regulations",
+            "source_title": "Academic Regulations",
+            "section": "4. Examination Eligibility",
+            "text": "A student receives a hall ticket for the end-semester examinations only when all of the following conditions are met: the attendance requirement in section 2 is satisfied or condonation has been approved; there are no outstanding fee dues as described in the Fee Policy; and completed, signed lab records have been submitted for every laboratory course before the deadline stated in the Laboratory Manual.",
+            "score": 0.163
+          }
+        ]
+      },
+      "error": null,
+      "events": []
+    },
+    {
+      "type": "llm_call",
+      "at": "2026-12-18T08:46:21.639+00:00",
+      "step": 1,
+      "text": "Here is what I found:\n- check_timetable: {\"student_id\": \"BIT2023CS045\", \"exams\": [{\"course_code\": \"CS3511\", \"type\": \"practical\", \"date\": \"2026-12-15\", \"session\": \"FN\", \"venue\": \"Networks Lab, Block C\", \"course\": \"Computer Networks Laboratory\"}, {\"course_code\": \"CS3501\", \"type\": \"theory\", \"date\": \"2026-12-22\", \"session\": \"FN\", \"venue\": \"Blo\n- A student must have a minimum of 75% attendance in each course to be eligible to write the end-semester examination of that course. Attendance is calculated from the first instructional day to the last instructional day  [academic_regulations#2-attendance-requirements:0]\n- A student whose attendance in a course is between 65% and 74% may apply for condonation on medical or other genuine grounds. The application is made using Form AC-7, together with supporting documents and a condonation f [academic_regulations#3-condonation-of-attendance:0]",
+      "tool_calls": [],
+      "usage": {},
+      "response_id": null,
+      "model": null
+    },
+    {
+      "type": "grounding",
+      "at": "2026-12-18T08:46:21.639+00:00",
+      "valid_citations": [
+        "academic_regulations#2-attendance-requirements:0",
+        "academic_regulations#3-condonation-of-attendance:0"
+      ],
+      "invalid_citations": [],
+      "replaced": false
+    }
+  ],
+  "final_reply": "Here is what I found:\n- check_timetable: {\"student_id\": \"BIT2023CS045\", \"exams\": [{\"course_code\": \"CS3511\", \"type\": \"practical\", \"date\": \"2026-12-15\", \"session\": \"FN\", \"venue\": \"Networks Lab, Block C\", \"course\": \"Computer Networks Laboratory\"}, {\"course_code\": \"CS3501\", \"type\": \"theory\", \"date\": \"2026-12-22\", \"session\": \"FN\", \"venue\": \"Blo\n- A student must have a minimum of 75% attendance in each course to be eligible to write the end-semester examination of that course. Attendance is calculated from the first instructional day to the last instructional day  [academic_regulations#2-attendance-requirements:0]\n- A student whose attendance in a course is between 65% and 74% may apply for condonation on medical or other genuine grounds. The application is made using Form AC-7, together with supporting documents and a condonation f [academic_regulations#3-condonation-of-attendance:0]",
+  "status": "answered",
+  "finished_at": "2026-12-18T08:46:21.639+00:00"
+}

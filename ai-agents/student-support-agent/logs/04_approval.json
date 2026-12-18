@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.1",
+  "run_id": "d6ae862337d248b4bb91ac3ad5022e4a",
+  "session_id": "ba4736a37a86",
+  "student_id": "BIT2023CS045",
+  "started_at": "2026-12-18T08:46:21.768+00:00",
+  "prompt_version": "system-v1",
+  "llm": {
+    "provider": "offline",
+    "model": null,
+    "endpoint": null
+  },
+  "user_input": "yes",
+  "route": null,
+  "events": [
+    {
+      "type": "approval_decision",
+      "at": "2026-12-18T08:46:21.769+00:00",
+      "decision": "approve",
+      "action_id": "bfe11af3e0"
+    },
+    {
+      "type": "tool_call",
+      "at": "2026-12-18T08:46:21.769+00:00",
+      "call_id": "offline_1",
+      "tool": "create_ticket",
+      "ok": true,
+      "attempts": 1,
+      "latency_ms": 0.5,
+      "data": {
+        "ticket": {
+          "ticket_id": "TCK-0001",
+          "student_id": "BIT2023CS045",
+          "category": "academic",
+          "department": "Lab in-charge",
+          "summary": "i lost my lab record, please raise a ticket",
+          "status": "open",
+          "created_at": "2026-12-18T08:46:21.769130+00:00"
+        }
+      },
+      "error": null,
+      "events": []
+    },
+    {
+      "type": "tools_offered",
+      "at": "2026-12-18T08:46:21.769+00:00",
+      "tools": [
+        "search_policy",
+        "get_student_profile",
+        "check_fee_status",
+        "check_timetable",
+        "check_lab_records",
+        "check_exam_eligibility",
+        "list_my_tickets",
+        "create_ticket",
+        "request_leave",
+        "request_bonafide_certificate"
+      ]
+    },
+    {
+      "type": "llm_call",
+      "at": "2026-12-18T08:46:21.769+00:00",
+      "step": 0,
+      "text": "Here is what I found:\n- create_ticket: {\"ticket\": {\"ticket_id\": \"TCK-0001\", \"student_id\": \"BIT2023CS045\", \"category\": \"academic\", \"department\": \"Lab in-charge\", \"summary\": \"i lost my lab record, please raise a ticket\", \"status\": \"open\", \"created_at\": \"2026-12-18T08:46:21.769130+00:00\"}}",
+      "tool_calls": [],
+      "usage": {},
+      "response_id": null,
+      "model": null
+    },
+    {
+      "type": "grounding",
+      "at": "2026-12-18T08:46:21.769+00:00",
+      "valid_citations": [],
+      "invalid_citations": [],
+      "replaced": false
+    }
+  ],
+  "final_reply": "Here is what I found:\n- create_ticket: {\"ticket\": {\"ticket_id\": \"TCK-0001\", \"student_id\": \"BIT2023CS045\", \"category\": \"academic\", \"department\": \"Lab in-charge\", \"summary\": \"i lost my lab record, please raise a ticket\", \"status\": \"open\", \"created_at\": \"2026-12-18T08:46:21.769130+00:00\"}}",
+  "status": "answered",
+  "finished_at": "2026-12-18T08:46:21.769+00:00"
+}
