@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -13,17 +15,48 @@ from support_agent.messages import ToolCall
 
 Decision = Literal["approve", "deny", "unclear"]
 
-APPROVE_WORDS = ("yes", "ok", "sure", "confirm", "go ahead", "proceed")
-DENY_WORDS = ("no", "cancel", "stop")
+APPROVE_WORDS = (
+    "yes",
+    "yeah",
+    "yep",
+    "ok",
+    "okay",
+    "sure",
+    "confirm",
+    "go ahead",
+    "proceed",
+    "approve",
+    "approved",
+)
+DENY_WORDS = (
+    "no",
+    "nope",
+    "nah",
+    "cancel",
+    "stop",
+    "don't",
+    "do not",
+    "decline",
+    "reject",
+    "never mind",
+    "nevermind",
+    "abort",
+)
+
+_DENY_RE = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in DENY_WORDS) + r")\b", re.IGNORECASE)
+_APPROVE_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(w) for w in APPROVE_WORDS) + r")\b", re.IGNORECASE
+)
 
 
 def parse_decision(text: str) -> Decision:
     """Interpret the student's reply to an approval question."""
-    lowered = text.lower()
-    if any(word in lowered for word in APPROVE_WORDS):
-        return "approve"
-    if any(word in lowered for word in DENY_WORDS):
+    if not text or not text.strip():
+        return "unclear"
+    if _DENY_RE.search(text):
         return "deny"
+    if _APPROVE_RE.search(text):
+        return "approve"
     return "unclear"
 
 
@@ -38,7 +71,12 @@ class PendingAction:
 
     @classmethod
     def from_call(cls, call: ToolCall, summary: str) -> PendingAction:
-        return cls(call_id=call.id, tool=call.name, arguments=dict(call.arguments), summary=summary)
+        return cls(
+            call_id=call.id,
+            tool=call.name,
+            arguments=copy.deepcopy(dict(call.arguments)),
+            summary=summary,
+        )
 
     @property
     def fingerprint(self) -> str:
@@ -46,7 +84,7 @@ class PendingAction:
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     def to_call(self) -> ToolCall:
-        return ToolCall(self.call_id, self.tool, dict(self.arguments))
+        return ToolCall(self.call_id, self.tool, copy.deepcopy(dict(self.arguments)))
 
 
 def describe_action(tool: str, arguments: dict[str, Any]) -> str:
@@ -71,13 +109,11 @@ def approval_question(action: PendingAction) -> str:
 
 
 class ApprovalGate:
-    """Tracks which actions the student has approved."""
-
-    def __init__(self) -> None:
-        self._approved_tools: set[str] = set()
+    """Enforces explicit, single-use approval for every state-changing tool call."""
 
     def needs_approval(self, call: ToolCall, requires_approval: bool) -> bool:
-        return requires_approval and call.name not in self._approved_tools
+        return requires_approval
 
     def record_approval(self, action: PendingAction) -> None:
-        self._approved_tools.add(action.tool)
+        # Approvals are single-use for the stored PendingAction and are never cached across calls.
+        _ = action
