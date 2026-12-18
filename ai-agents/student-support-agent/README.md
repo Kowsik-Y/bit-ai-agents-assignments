@@ -225,8 +225,8 @@ the next module evaluates this system from them.
 ## My notes
 
 ### Completed specs
-- **Core (SPEC-01 to SPEC-06):** All six core specs are implemented and verified with `pytest` and `ruff check .`, along with the four core execution traces checked by `scripts/check_traces.py`.
-- **Stretch (SPEC-07 to SPEC-10):** Not claimed.
+- **Core (SPEC-01 to SPEC-06):** Implemented and verified with `pytest`, `ruff check .`, and the four core execution traces checked by `scripts/check_traces.py`.
+- **Stretch (SPEC-07 to SPEC-10):** Implemented and verified with all automated spec tests (`test_spec_07_eligibility.py`, `test_spec_08_context_window.py`, `test_spec_09_voice.py`, `test_spec_10_routing.py`).
 
 ### Sample commands
 
@@ -234,11 +234,12 @@ the next module evaluates this system from them.
 python -m support_agent students
 python -m support_agent search "hall ticket withheld fee dues"
 python -m support_agent chat --student BIT2023CS045
+python -m support_agent voice --student BIT2023CS045 samples/audio/attendance_question.wav
 SUPPORT_AGENT_FAULTS="check_timetable:unavailable:1" python -m support_agent chat --student BIT2023CS045
 python scripts/check_traces.py
 ```
 
 ### Where the agent still fails
-- **Stretch features not implemented:** `check_exam_eligibility` (SPEC-07), context-window truncation (SPEC-08), voice confidence/speakable formatting (SPEC-09), and structured query routing/escalation (SPEC-10) raise `NotImplementedError` or remain unwired.
+- **Real STT/TTS voice trace (`02_voice_query.json`):** Voice pipeline logic and sidecar mode work offline, while live audio STT/TTS (`faster-whisper`, `edge-tts`/`pyttsx3`) requires installing optional `.[voice]` extras.
 - **Ambiguous approval idioms:** Because refusal signals take precedence in `parse_decision`, replies like *"no problem, go ahead"* are treated as a denial rather than approval.
-- **Offline keyword stand-in limitations:** `OfflineLLM` triggers tools by keyword presence rather than semantic intent, so phrasing like *"minimum attendance ... exams"* can call `check_timetable` alongside `search_policy`.
+- **Offline keyword stand-in limitations:** `OfflineLLM` triggers tools by keyword presence rather than semantic intent and does not generate structured router JSON for `--router` mode.

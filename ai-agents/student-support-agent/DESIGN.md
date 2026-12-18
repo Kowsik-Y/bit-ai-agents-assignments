@@ -68,8 +68,8 @@ What the student sees when a tool fails, when they decline an action, and when t
 
 ## 7. Known weaknesses
 
-1. **Unclaimed stretch specs (SPEC-07 to SPEC-10):** `check_exam_eligibility` (`workflows/eligibility.py`), context-window trimming (`memory/context.py`), real audio STT/speakable TTS formatting (`voice/pipeline.py`), and query routing/escalation (`agent_loop/router.py`) are not yet implemented.
-2. **Offline keyword planner:** `OfflineLLM` uses simple keyword matching (`_KEYWORD_TOOLS`), so multi-intent or paraphrased queries can trigger extra tools (for example, *"What is the minimum attendance..."* matches `"what"`/`"minimum"` and `"exams"`).
+1. **Real STT/TTS audio trace:** All SPEC-09 automated voice pipeline tests pass, and `SidecarTranscriber`/`TextFileSynthesizer` run offline, while `02_voice_query.json` (real Whisper STT + TTS) requires installing the optional `.[voice]` dependencies (`faster-whisper`, `edge-tts`/`pyttsx3`).
+2. **Offline keyword planner:** `OfflineLLM` uses simple keyword matching (`_KEYWORD_TOOLS`) and does not emit router JSON, so `--router` mode and nuanced multi-intent queries require a real LLM (or `ScriptedLLM` in tests).
 3. **Approval phrase edge cases:** `parse_decision` treats any deny keyword as `deny` over approve, so polite idioms like *"no problem, go ahead"* are interpreted as `deny` rather than `approve`.
 4. **Hashing embedder vocabulary:** `HashingEmbedder` relies on character/word token hashing without synonyms, so queries phrased with unseen terminology depend heavily on exact BM25 term overlap.
 5. **Context-window summariser (`default_summarizer`):** `default_summarizer` truncates each dropped message to 120 characters and drops raw tool outputs entirely, losing specific numbers, dates, and citation IDs from earlier turns. An LLM-based summariser could condense dropped turns into structured facts (fees, attendance, citations, and open actions) while keeping the same `fit_history(..., summarizer=...)` interface.
